@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Login – Smart University{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block extra_css %}
+<style>
+    .login-page .main-wrap { max-width: none; padding: 0; background: transparent; }
+    .login-page-wrap {
+        min-height: calc(100vh - 65px);
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        overflow: hidden;
+    }
+    .login-bg-slides {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+    }
+    .login-bg-slide {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
+    .login-bg-slide-1 {
+        background-image: url("{{ url_for('serve_picture', filename='uni2.jpg') }}");
+        animation: loginBgFade 10s ease-in-out infinite;
+    }
+    .login-bg-slide-2 {
+        background-image: url("{{ url_for('serve_picture', filename='uni3.jpg') }}");
+        animation: loginBgFade 10s ease-in-out infinite;
+        animation-delay: -5s;
+    }
+    @keyframes loginBgFade {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+    .login-page-wrap .card {
+        position: relative;
+        z-index: 1;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+    }
+</style>
+{% endblock %}
+{% block body %}
+<div class="login-page-wrap">
+    <div class="login-bg-slides" aria-hidden="true">
+        <div class="login-bg-slide login-bg-slide-1"></div>
+        <div class="login-bg-slide login-bg-slide-2"></div>
+    </div>
+    <div class="card" style="max-width: 420px; width: 100%;">
+        <h1 style="margin-top: 0;">Welcome back</h1>
+        <p class="text-muted">Sign in to Smart University</p>
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="{{ url_for('login') }}">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="e.g. lecturer or your full name">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Your password">
+            </div>
+            <button type="submit" class="btn">Log in</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

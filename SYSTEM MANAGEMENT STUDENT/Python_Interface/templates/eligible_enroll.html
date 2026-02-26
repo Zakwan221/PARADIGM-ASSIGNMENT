@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Course Recommendations – Smart University{% endblock %}
+{% block body %}
+<div class="card">
+    <h1>Course recommendations</h1>
+    <p class="text-muted">Courses each student is eligible to enroll in (prerequisites completed, not yet enrolled).</p>
+</div>
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Completed</th>
+                <th>Recommended</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in recommendations %}
+            <tr>
+                <td>{{ r.student_id }}</td>
+                <td>{{ r.name }}</td>
+                <td>{{ r.completed | join(', ') or '—' }}</td>
+                <td>{{ r.recommended | join(', ') or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

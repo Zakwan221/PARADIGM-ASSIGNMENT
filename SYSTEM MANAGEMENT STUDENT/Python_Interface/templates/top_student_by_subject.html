@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Top Student by Subject – Smart University{% endblock %}
+{% block body %}
+<div class="card">
+    <h1>Top student by subject</h1>
+    <p class="text-muted">Find the top-scoring student for a subject.</p>
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+</div>
+
+{% if result %}
+<div class="card">
+    <div class="alert alert-warning" style="margin-bottom: 0;">
+        <h2 style="margin-top: 0;">{{ result.course_code }} – {{ result.course_name }}</h2>
+        <p style="margin-bottom: 0; font-size: 1.1em;">
+            <strong>Top student:</strong> <span class="status-ok" style="font-size: 1.15em;">{{ result.top_student }}</span>
+            with score <span class="status-ok" style="font-size: 1.15em;">{{ result.top_grade }}%</span>
+        </p>
+    </div>
+</div>
+<div class="card">
+    <h3>All student scores</h3>
+    <p class="text-muted">Sorted by score, highest first.</p>
+    <table>
+        <thead>
+            <tr><th>Rank</th><th>Student</th><th>Score</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for student in result.all_students %}
+            {% set rank = loop.index %}
+            {% set is_top = (student[0] == result.top_student and student[1] == result.top_grade) %}
+            <tr class="{% if is_top %}row-ok{% elif student[1] < 50 %}row-fail{% endif %}">
+                <td>{% if is_top %}<span class="status-ok">#{{ rank }} (Top)</span>{% else %}#{{ rank }}{% endif %}</td>
+                <td>{% if is_top %}<strong class="status-ok">{{ student[0] }}</strong>{% else %}{{ student[0] }}{% endif %}</td>
+                <td>{% if is_top %}<strong class="status-ok">{{ student[1] }}%</strong>{% else %}{{ student[1] }}%{% endif %}</td>
+                <td>{% if is_top %}<span class="status-ok">Top</span>{% elif student[1] >= 50 %}<span class="status-ok">Pass</span>{% else %}<span class="status-fail">Fail</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="text-muted" style="margin-top: 1rem;">Total: {{ result.all_students | length }} students</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>Select subject</h2>
+    <p class="text-muted">All subjects (Semester 1–5). Search top student for any subject including sem3, sem4, sem5.</p>
+    <form method="POST">
+        <div class="form-group">
+            <label for="course_code">Subject</label>
+            <select name="course_code" id="course_code">
+                <option value="">-- Select a subject --</option>
+                {% for course in courses %}
+                <option value="{{ course.course_code }}">{{ course.course_code }} – {{ course.course_name }}{% if course.semester %} ({{ course.semester | upper }}){% endif %}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn">Find top student</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>How it works</h3>
+    <p class="text-muted">Select a subject and click the button above to see the top student and all scores.</p>
+</div>
+{% endblock %}

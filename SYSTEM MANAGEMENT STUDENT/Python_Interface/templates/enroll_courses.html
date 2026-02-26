@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Enroll in Courses – Smart University{% endblock %}
+{% block body %}
+<div class="card">
+    <h1>Enroll in Courses</h1>
+    <p class="text-muted">Select courses and confirm. Use the menu above to go back to your dashboard.</p>
+    {% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+</div>
+
+<div class="card">
+    <h2>Semester 1</h2>
+    <p>You can enroll in all 3 courses: cs101, cs102, math101.</p>
+    <form method="POST">
+        <input type="hidden" name="semester" value="sem1">
+        <table>
+            <thead>
+                <tr><th>Select</th><th>Course Code</th><th>Course Name</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for course in sem1_courses %}
+                <tr>
+                    <td>{% if course.course_code not in enrolled %}<input type="checkbox" name="courses" value="{{ course.course_code }}">{% else %}<span class="status-ok">Enrolled</span>{% endif %}</td>
+                    <td><strong>{{ course.course_code }}</strong></td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{% if course.course_code in enrolled %}<span class="status-ok">Already enrolled</span>{% else %}Available{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem;"><button type="submit" class="btn">Confirm enrollment (Semester 1)</button></p>
+    </form>
+</div>
+
+<div class="card">
+    <h2>Semester 2</h2>
+    {% if can_enroll_sem2 %}
+    <div class="alert alert-success">Eligible: You have passed all Semester 1 courses ({{ sem1_passed | length }}/{{ sem1_total }}). You can enroll in Semester 2.</div>
+    <p>Select courses: cs201, cs202, math201.</p>
+    <form method="POST">
+        <input type="hidden" name="semester" value="sem2">
+        <table>
+            <thead>
+                <tr><th>Select</th><th>Course Code</th><th>Course Name</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for course in sem2_courses %}
+                <tr>
+                    <td>{% if course.course_code not in enrolled %}<input type="checkbox" name="courses" value="{{ course.course_code }}">{% else %}<span class="status-ok">Enrolled</span>{% endif %}</td>
+                    <td><strong>{{ course.course_code }}</strong></td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{% if course.course_code in enrolled %}<span class="status-ok">Already enrolled</span>{% else %}Available{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem;"><button type="submit" class="btn">Confirm enrollment (Semester 2)</button></p>
+    </form>
+    {% else %}
+    <div class="alert alert-warning"><strong>Above semester is not eligible.</strong> Complete Semester {{ first_incomplete_sem_num }} first. Progress: {{ sem1_passed | length }}/{{ sem1_total }}.</div>
+    <p class="text-muted">Complete and pass all Semester 1 courses to unlock Semester 2.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Semester 3</h2>
+    {% if can_enroll_sem3 %}
+    <div class="alert alert-success">Eligible: You have passed all Semester 2 courses ({{ sem2_passed | length }}/{{ sem2_total }}). You can enroll in Semester 3.</div>
+    <p>Select courses: cs301, cs302, math301.</p>
+    {% if not sem3_courses %}
+    <p class="alert alert-warning">Semester 3 courses are not in the database yet. Ask admin to run <code>Database/migration_add_sem3_sem4_sem5.sql</code>.</p>
+    {% else %}
+    <form method="POST">
+        <input type="hidden" name="semester" value="sem3">
+        <table>
+            <thead>
+                <tr><th>Select</th><th>Course Code</th><th>Course Name</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for course in sem3_courses %}
+                <tr>
+                    <td>{% if course.course_code not in enrolled %}<input type="checkbox" name="courses" value="{{ course.course_code }}">{% else %}<span class="status-ok">Enrolled</span>{% endif %}</td>
+                    <td><strong>{{ course.course_code }}</strong></td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{% if course.course_code in enrolled %}<span class="status-ok">Already enrolled</span>{% else %}Available{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem;"><button type="submit" class="btn">Confirm enrollment (Semester 3)</button></p>
+    </form>
+    {% endif %}
+    {% else %}
+    <div class="alert alert-warning"><strong>Above semester is not eligible.</strong> Complete Semester {{ first_incomplete_sem_num }} first. Progress: {{ sem2_passed | length }}/{{ sem2_total }}.</div>
+    <p class="text-muted">Complete and pass all Semester 2 courses to unlock Semester 3.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Semester 4</h2>
+    {% if can_enroll_sem4 %}
+    <div class="alert alert-success">Eligible: You have passed all Semester 3 courses ({{ sem3_passed | length }}/{{ sem3_total }}). You can enroll in Semester 4.</div>
+    <p>Select courses: cs401, cs402, math401.</p>
+    <form method="POST">
+        <input type="hidden" name="semester" value="sem4">
+        <table>
+            <thead>
+                <tr><th>Select</th><th>Course Code</th><th>Course Name</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for course in sem4_courses %}
+                <tr>
+                    <td>{% if course.course_code not in enrolled %}<input type="checkbox" name="courses" value="{{ course.course_code }}">{% else %}<span class="status-ok">Enrolled</span>{% endif %}</td>
+                    <td><strong>{{ course.course_code }}</strong></td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{% if course.course_code in enrolled %}<span class="status-ok">Already enrolled</span>{% else %}Available{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem;"><button type="submit" class="btn">Confirm enrollment (Semester 4)</button></p>
+    </form>
+    {% else %}
+    <div class="alert alert-warning"><strong>Above semester is not eligible.</strong> Complete Semester {{ first_incomplete_sem_num }} first. Progress: {{ sem3_passed | length }}/{{ sem3_total }}.</div>
+    <p class="text-muted">Complete and pass all Semester 3 courses to unlock Semester 4.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Semester 5</h2>
+    {% if can_enroll_sem5 %}
+    <div class="alert alert-success">Eligible: You have passed all Semester 4 courses ({{ sem4_passed | length }}/{{ sem4_total }}). You can enroll in Semester 5.</div>
+    <p>Select courses: cs501, cs502, math501.</p>
+    <form method="POST">
+        <input type="hidden" name="semester" value="sem5">
+        <table>
+            <thead>
+                <tr><th>Select</th><th>Course Code</th><th>Course Name</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for course in sem5_courses %}
+                <tr>
+                    <td>{% if course.course_code not in enrolled %}<input type="checkbox" name="courses" value="{{ course.course_code }}">{% else %}<span class="status-ok">Enrolled</span>{% endif %}</td>
+                    <td><strong>{{ course.course_code }}</strong></td>
+                    <td>{{ course.course_name }}</td>
+                    <td>{% if course.course_code in enrolled %}<span class="status-ok">Already enrolled</span>{% else %}Available{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top: 1rem;"><button type="submit" class="btn">Confirm enrollment (Semester 5)</button></p>
+    </form>
+    {% else %}
+    <div class="alert alert-warning"><strong>Above semester is not eligible.</strong> Complete Semester {{ first_incomplete_sem_num }} first. Progress: {{ sem4_passed | length }}/{{ sem4_total }}.</div>
+    <p class="text-muted">Complete and pass all Semester 4 courses to unlock Semester 5.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Your enrollments and results</h2>
+    {% if enrolled %}
+    <table>
+        <thead>
+            <tr><th>Course</th><th>Name</th><th>Semester</th><th>Score</th><th>Grade</th><th>Pointer</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for code in enrolled %}
+            {% set details = enrollment_details.get(code, {}) %}
+            {% set course = (sem1_courses + sem2_courses + sem3_courses + sem4_courses + sem5_courses) | selectattr('course_code', 'equalto', code) | first %}
+            <tr>
+                <td><strong>{{ code }}</strong></td>
+                <td>{{ course.course_name if course else 'N/A' }}</td>
+                <td>{{ course.semester | upper if course else 'N/A' }}</td>
+                <td>{% if details.grade is not none %}<span class="{% if details.grade >= 50 %}status-ok{% else %}status-fail{% endif %}">{{ details.grade }}%</span>{% else %}<span class="text-muted">Not graded</span>{% endif %}</td>
+                <td>{% if details.letter_grade %}<span class="{% if details.grade >= 50 %}status-ok{% else %}status-fail{% endif %}">{{ details.letter_grade }}</span>{% else %}—{% endif %}</td>
+                <td>{{ details.grade_point if details.grade_point is not none else '—' }}</td>
+                <td>{% if details.grade is not none %}{% if details.grade >= 50 %}<span class="status-ok">Pass</span>{% else %}<span class="status-fail">Retake</span>{% endif %}{% else %}<span class="text-muted">Pending</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">You have not enrolled in any courses yet.</p>
+    {% endif %}
+    <p class="text-muted" style="margin-top: 1rem; font-size: 0.85rem;">Lecturer assigns grades. Pass grade ≥ 50% to proceed.</p>
+</div>
+{% endblock %}

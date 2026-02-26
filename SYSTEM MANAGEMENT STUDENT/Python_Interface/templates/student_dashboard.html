@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard – Smart University{% endblock %}
+{% block body %}
+<div class="card">
+    <h1>My Dashboard</h1>
+    <p class="text-muted">Student ID: <strong>{{ student_id }}</strong></p>
+</div>
+
+<div class="card">
+    <h2>Current semester: {{ current_semester | upper }}</h2>
+    <p>
+        {% set sem_num = current_semester[-1] %}
+        You are in <strong>Semester {{ sem_num }}</strong>.
+        {% if current_semester == 'sem5' %}
+        Complete all Semester 5 courses to graduate.
+        {% else %}
+        Complete all Semester {{ sem_num }} courses to proceed to the next semester.
+        {% endif %}
+    </p>
+    {% if first_incomplete_semester and first_incomplete_sem_num %}
+    <p class="text-muted" style="margin-top: 0.5rem;">Semesters above Semester {{ first_incomplete_sem_num }} are not eligible until you complete all courses in Semester {{ first_incomplete_sem_num }}.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Courses in {{ current_semester | upper }}</h2>
+    <table>
+        <thead>
+            <tr><th>Course Code</th><th>Course Name</th><th>Status</th><th>Prerequisites</th></tr>
+        </thead>
+        <tbody>
+            {% for sem_data in semesters_with_status %}
+            {% if sem_data.semester == current_semester %}
+            {% for c in sem_data.with_status %}
+            <tr class="{% if c.is_completed %}distinction{% endif %}">
+                <td>{{ c.course_code }}</td>
+                <td>{{ c.course_name }}</td>
+                <td>
+                    {% if c.is_completed %}<span class="status-ok">Passed</span>{% if c.grade %} ({{ c.grade }}%){% endif %}
+                    {% elif c.is_failed %}<span class="status-fail">Failed</span>{% if c.grade %} ({{ c.grade }}% – retake){% endif %}
+                    {% elif c.is_eligible %}<span class="status-ok">Can Enroll</span>
+                    {% else %}<span class="status-warn">Cannot Enroll</span><br><small>Missing: {{ c.missing_prereqs | join(', ') }}</small>{% endif %}
+                </td>
+                <td>{% if c.missing_prereqs %}Requires: {{ c.missing_prereqs | join(', ') }}{% if current_semester != 'sem1' %} (must pass){% endif %}{% else %}<em>None</em>{% endif %}</td>
+            </tr>
+            {% endfor %}
+            {% endif %}
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="text-muted" style="margin-top: 1rem;">Pass grade ≥ {{ passing_grade }}%.</p>
+</div>
+
+<div class="card">
+    <h2>Your progress</h2>
+    {% for sem_data in semesters_with_status %}
+    <p><strong>Semester {{ sem_data.semester[-1] }}:</strong> {{ sem_data.completed_count }} / {{ sem_data.total }} completed</p>
+    {% endfor %}
+    <p class="text-muted">Completed: {{ completed | join(', ') if completed else 'None' }}</p>
+</div>
+
+<div class="card">
+    <h2>Graduation status</h2>
+    {% if can_graduate %}
+    <div class="alert alert-success"><strong>Eligible to graduate</strong>. You have completed all required courses: {{ required | join(', ') }}</div>
+    {% else %}
+    <p><strong>Not yet eligible.</strong> Required: {{ required | join(', ') }}</p>
+    <p class="text-muted">Still need: {% set missing = required | reject('in', completed) | list %}{{ missing | join(', ') if missing else 'None' }}</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart University{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #059669;
+            --success-bg: #d1fae5;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 10px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        html.dark-mode {
+            --bg: #1e293b;
+            --card: #334155;
+            --primary: #60a5fa;
+            --primary-hover: #93c5fd;
+            --success: #34d399;
+            --success-bg: #064e3b;
+            --warning: #fbbf24;
+            --warning-bg: #78350f;
+            --danger: #f87171;
+            --danger-bg: #7f1d1d;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #475569;
+        }
+        html.dark-mode tr:hover { background: #475569; }
+        html.dark-mode .alert-success { color: #a7f3d0; }
+        html.dark-mode .alert-error { color: #fecaca; }
+        html.dark-mode .alert-warning { color: #fde68a; }
+        html.dark-mode .alert-info { background: #1e3a5f; color: #e0e7ff; }
+        html.dark-mode code { background: #475569; color: #e2e8f0; }
+        html.dark-mode .user-badge { color: #cbd5e1; }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        .app-header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            box-shadow: var(--shadow);
+        }
+        .app-header-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .app-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+        }
+        .app-logo:hover { color: var(--primary-hover); }
+        .app-logo img {
+            height: 72px;
+            width: auto;
+            object-fit: contain;
+        }
+        .app-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+        .nav-links-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+        }
+        .dark-mode-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+        }
+        .dark-mode-box span { font-size: 0.75rem; color: var(--text-muted); }
+        .app-nav a {
+            padding: 0.5rem 0.9rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-size: 0.9rem;
+            color: var(--text);
+            background: var(--bg);
+        }
+        .app-nav a:hover {
+            background: var(--border);
+            color: var(--primary);
+        }
+        .app-nav a.primary {
+            background: var(--primary);
+            color: white;
+        }
+        .app-nav a.primary:hover { background: var(--primary-hover); }
+        .user-badge {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+        .user-badge-box {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+            margin-left: auto;
+            transform: translateX(3rem);
+        }
+        .main-wrap {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+        }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card h1, .card h2, .card h3 { margin-top: 0; }
+        h1 { font-size: 1.6rem; color: var(--text); margin-bottom: 0.5rem; }
+        h2 { font-size: 1.25rem; color: var(--text); margin: 1.5rem 0 0.75rem; }
+        h3 { font-size: 1.1rem; margin: 1rem 0 0.5rem; }
+        p { margin: 0.5rem 0; color: var(--text); }
+        .text-muted { color: var(--text-muted); font-size: 0.9rem; }
+        a { color: var(--primary); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 0.65rem 0.9rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        th {
+            background: var(--bg);
+            font-weight: 600;
+            color: var(--text);
+        }
+        tr:hover { background: #fafafa; }
+        .distinction { background: var(--success-bg) !important; }
+        .ok { color: var(--success); }
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            background: var(--primary);
+            color: white;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .btn-secondary { background: var(--text-muted); }
+        .btn-secondary:hover { background: var(--text); }
+        input[type="text"], input[type="password"], input[type="number"], select {
+            width: 100%;
+            max-width: 320px;
+            padding: 0.6rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+        }
+        label { display: block; font-weight: 500; margin-bottom: 0.35rem; font-size: 0.9rem; }
+        .form-group { margin-bottom: 1.25rem; }
+        .alert {
+            padding: 0.9rem 1.1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+        }
+        .alert-success { background: var(--success-bg); color: #065f46; }
+        .alert-error { background: var(--danger-bg); color: #991b1b; }
+        .alert-warning { background: var(--warning-bg); color: #92400e; }
+        .alert-info { background: #dbeafe; color: #1e40af; }
+        ul { margin: 0.5rem 0; padding-left: 1.25rem; }
+        code { background: var(--bg); padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.85em; }
+        .status-ok { color: var(--success); font-weight: 600; }
+        .status-warn { color: var(--warning); }
+        .status-fail { color: var(--danger); font-weight: 600; }
+        .row-ok { background: var(--success-bg) !important; }
+        .row-fail { background: var(--danger-bg) !important; }
+        .toggle-switch {
+            position: relative;
+            width: 52px;
+            height: 26px;
+            background: var(--border);
+            border-radius: 13px;
+            cursor: pointer;
+            border: none;
+            flex-shrink: 0;
+        }
+        .toggle-switch:hover { opacity: 0.9; }
+        .toggle-switch .toggle-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 22px;
+            height: 22px;
+            background: var(--card);
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .toggle-switch.on .toggle-knob { transform: translateX(26px); }
+        .toggle-switch .toggle-knob svg { width: 12px; height: 12px; }
+        .toggle-switch .toggle-knob .icon-sun { color: #94a3b8; }
+        .toggle-switch .toggle-knob .icon-moon { color: #1e293b; }
+        html.dark-mode .toggle-switch .toggle-knob .icon-sun { color: #64748b; }
+        html.dark-mode .toggle-switch .toggle-knob .icon-moon { color: #e2e8f0; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% block header %}
+    <header class="app-header">
+        <div class="app-header-inner">
+            <a href="{{ url_for('index') if session.get('user_id') else url_for('login') }}" class="app-logo">
+                <img src="{{ url_for('serve_picture', filename='unii.png') }}" alt="University logo">
+                <span>Smart University</span>
+            </a>
+            {% if session.get('user_id') %}
+            <nav class="app-nav">
+                {% block nav_links %}
+                <div class="nav-links-box">
+                {% if session.role == 'student' %}
+                <a href="{{ url_for('enroll_courses') }}">Enroll</a>
+                <a href="{{ url_for('student_dashboard') }}">My Dashboard</a>
+                <a href="{{ url_for('my_transcript') }}">My Transcript</a>
+                {% endif %}
+                <a href="{{ url_for('eligible_enroll') }}">Recommendations</a>
+                {% if session.role == 'lecturer' %}
+                <a href="{{ url_for('add_student') }}">Add Student</a>
+                <a href="{{ url_for('assign_grades') }}">Assign Grades</a>
+                <a href="{{ url_for('top_student_by_subject') }}">Top by Subject</a>
+                <a href="{{ url_for('analyze_graph') }}">Analyze graph</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="primary">Logout</a>
+                </div>
+                <div class="dark-mode-box">
+                    <span>Light</span>
+                    <button type="button" id="dark-mode-toggle" class="toggle-switch" title="Dark mode: Off / On" aria-label="Toggle dark mode">
+                        <span class="toggle-knob">
+                            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                        </span>
+                    </button>
+                    <span>Dark</span>
+                </div>
+                <div class="user-badge-box">
+                    <span class="user-badge">{{ session.username }} ({{ 'Lecturer' if session.role == 'lecturer' else 'Student' }})</span>
+                </div>
+                {% endblock %}
+            </nav>
+            {% endif %}
+        </div>
+    </header>
+    {% endblock %}
+    <main class="main-wrap">
+        {% block body %}{% endblock %}
+    </main>
+    <script>
+        (function() {
+            var toggle = document.getElementById('dark-mode-toggle');
+            var isDark = localStorage.getItem('darkMode') === '1';
+            var knob = toggle ? toggle.querySelector('.toggle-knob') : null;
+            var iconSun = knob ? knob.querySelector('.icon-sun') : null;
+            var iconMoon = knob ? knob.querySelector('.icon-moon') : null;
+            function applyDark(v) {
+                if (v) {
+                    document.documentElement.classList.add('dark-mode');
+                    if (toggle) toggle.classList.add('on');
+                    if (iconSun) iconSun.style.display = 'none';
+                    if (iconMoon) iconMoon.style.display = 'block';
+                } else {
+                    document.documentElement.classList.remove('dark-mode');
+                    if (toggle) toggle.classList.remove('on');
+                    if (iconSun) iconSun.style.display = 'block';
+                    if (iconMoon) iconMoon.style.display = 'none';
+                }
+            }
+            if (isDark) applyDark(true);
+            if (toggle) toggle.addEventListener('click', function() {
+                isDark = !isDark;
+                localStorage.setItem('darkMode', isDark ? '1' : '0');
+                applyDark(isDark);
+            });
+        })();
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

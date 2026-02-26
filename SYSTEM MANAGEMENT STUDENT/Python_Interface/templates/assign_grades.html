@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Assign Grades – Smart University{% endblock %}
+{% block body %}
+<div class="card">
+    <h1>Assign Grades</h1>
+    <p class="text-muted">Enter scores (0–100). Grades are calculated automatically.</p>
+    {% if students_data %}
+    <form id="save-all-grades-form" method="POST" style="magin-top: 0.75rem;">
+        <input type="hidden" name="action" value="save_all">
+        <input type="hidden" name="grades_data" id="grades-data-input" value="[]">
+        <!-- <button type="submit" class="btn">Save all</button> -->
+    </form>
+    {% endif %}
+    {% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+</div>
+
+{% for student in students_data %}
+<div class="card">
+    <h2>{{ student.name }} <span class="text-muted">({{ student.student_id }})</span></h2>
+    {% if student.enrollments %}
+    <div class="alert alert-info" style="margin-bottom: 1rem;">
+        {% for sem in ['sem1', 'sem2', 'sem3', 'sem4', 'sem5'] %}
+        <strong>{{ sem | upper }} GPA:</strong> {% if student[sem + '_average'] is not none %}{{ student[sem + '_average'] }} ({{ student[sem + '_count'] }}/3){% else %}—{% endif %}
+        {% if not loop.last %}&nbsp; &nbsp; {% endif %}
+        {% endfor %}
+    </div>
+    {% if student.retake_requirements %}
+    <div class="alert alert-warning">
+        <strong>Retake required:</strong> {{ student.retake_requirements.message }}
+        <ul style="margin: 0.5rem 0 0 1rem;">{% for failed in student.retake_requirements.failed_courses %}<li><strong>{{ failed.course_code }}</strong> – {{ failed.course_name }} ({{ failed.semester | upper }}) – <span class="status-fail">Must retake</span></li>{% endfor %}</ul>
+    </div>
+    {% elif student.failed_courses %}
+    <div class="alert alert-error">
+        <strong>Failed:</strong> {% for failed in student.failed_courses %}{{ failed.course_code }}{% if not loop.last %}, {% endif %}{% endfor %}
+    </div>
+    {% endif %}
+    <table>
+        <thead>
+            <tr>
+                <th>Course</th><th>Name</th><th>Sem</th><th>Score</th><th>Grade</th><th>Pointer</th><th>Status</th><th>Enter score</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for enroll in student.enrollments %}
+            <tr class="{% if enroll.is_passed == False %}row-fail{% elif enroll.is_passed == True %}row-ok{% endif %}">
+                <td><strong>{{ enroll.course_code }}</strong></td>
+                <td>{{ enroll.course_name }}</td>
+                <td>{{ enroll.semester | upper }}</td>
+                <td>{% if enroll.grade is not none %}<span class="{% if enroll.grade >= 50 %}status-ok{% else %}status-fail{% endif %}">{{ enroll.grade }}%</span>{% else %}—{% endif %}</td>
+                <td>{% if enroll.letter_grade %}<span class="{% if enroll.is_passed %}status-ok{% else %}status-fail{% endif %}">{{ enroll.letter_grade }}</span>{% else %}—{% endif %}</td>
+                <td>{{ enroll.grade_point if enroll.grade_point is not none else '—' }}</td>
+                <td>{% if enroll.grade is not none %}{% if enroll.is_passed %}<span class="status-ok">Pass</span>{% else %}<span class="status-fail">Retake</span>{% endif %}{% else %}—{% endif %}</td>
+                <td>
+                    <form method="POST" style="display: inline-flex; gap: 0.5rem; align-items: center;">
+                        <input type="hidden" name="student_id" value="{{ student.student_id }}">
+                        <input type="hidden" name="course_code" value="{{ enroll.course_code }}">
+                        <input type="number" name="score" min="0" max="100" value="{{ enroll.grade if enroll.grade is not none else '' }}" placeholder="0–100" style="width: 4.5rem;" class="grade-score-input" data-student-id="{{ student.student_id }}" data-course-code="{{ enroll.course_code }}">
+                        {% if enroll.is_passed == False %}
+                        <button type="submit" name="action" value="retake" class="btn" style="background: var(--danger); padding: 0.4rem 0.8rem;">Retake</button>
+                        {% else %}
+                        <button type="submit" class="btn" style="padding: 0.4rem 0.8rem;">Save</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-muted">No enrollments yet.</p>
+    {% endif %}
+</div>
+{% endfor %}
+
+<div class="card">
+    <h3>Grading scale</h3>
+    <table>
+        <thead><tr><th>Score</th><th>Grade</th><th>Point</th><th>Status</th></tr></thead>
+        <tbody>
+            <tr><td>90–100</td><td>A+</td><td>4.00</td><td>Amat Cemerlang</td></tr>
+            <tr><td>80–89</td><td>A</td><td>4.00</td><td>Cemerlang</td></tr>
+            <tr><td>75–79</td><td>A-</td><td>3.75</td><td>Cemerlang</td></tr>
+            <tr><td>70–74</td><td>B+</td><td>3.50</td><td>Kepujian</td></tr>
+            <tr><td>65–69</td><td>B</td><td>3.00</td><td>Kepujian</td></tr>
+            <tr><td>60–64</td><td>B-</td><td>2.75</td><td>Lulus</td></tr>
+            <tr><td>55–59</td><td>C+</td><td>2.50</td><td>Lulus</td></tr>
+            <tr><td>50–54</td><td>C</td><td>2.00</td><td>Lulus</td></tr>
+            <tr><td>47–49</td><td>C-</td><td>1.75</td><td>Lulus</td></tr>
+            <tr><td>44–46</td><td>D+</td><td>1.50</td><td>Lulus</td></tr>
+            <tr><td>40–43</td><td>D</td><td>1.00</td><td>Lulus</td></tr>
+            <tr><td>0–39</td><td>F</td><td>0.00</td><td>Gagal</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function() {
+    var form = document.getElementById('save-all-grades-form');
+    var input = document.getElementById('grades-data-input');
+    if (!form || !input) return;
+    form.addEventListener('submit', function(e) {
+        var rows = [];
+        document.querySelectorAll('.grade-score-input').forEach(function(inp) {
+            var sid = inp.getAttribute('data-student-id');
+            var code = inp.getAttribute('data-course-code');
+            var score = (inp.value || '').trim();
+            if (!sid || !code) return;
+            rows.push({ student_id: sid, course_code: code, score: score });
+        });
+        input.value = JSON.stringify(rows);
+    });
+})();
+</script>
+{% endblock %}

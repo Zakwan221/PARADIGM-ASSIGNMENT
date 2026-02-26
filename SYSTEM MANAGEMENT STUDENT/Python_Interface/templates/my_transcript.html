@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Academic Transcript – Smart University{% endblock %}
+{% block extra_css %}
+<style>
+.transcript-doc { max-width: 800px; margin: 0 auto; background: #fff; color: #1a1a1a; padding: 2rem; }
+.transcript-doc .transcript-header { text-align: center; border-bottom: 2px solid #1a1a1a; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+.transcript-doc .college-name { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; }
+.transcript-doc .office-name { font-size: 0.9rem; color: #444; margin-top: 0.25rem; }
+.transcript-doc .student-info { margin-bottom: 1.5rem; }
+.transcript-doc .student-info p { margin: 0.25rem 0; font-size: 0.95rem; }
+.transcript-doc .student-info strong { display: inline-block; min-width: 100px; }
+.transcript-doc table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 1rem 0; }
+.transcript-doc th, .transcript-doc td { border: 1px solid #333; padding: 0.4rem 0.5rem; text-align: left; }
+.transcript-doc th { background: #f0f0f0; font-weight: 600; color: #1a1a1a; }
+.transcript-doc .sem-row { background: #fafafa; }
+.transcript-doc .totals-row { font-weight: 700; background: #eee; }
+.transcript-doc .grading-notes { margin-top: 1.5rem; font-size: 0.8rem; color: #444; }
+.transcript-doc .honors { margin-top: 1rem; color: #1a1a1a; }
+.transcript-doc .print-hide { margin-bottom: 1rem; }
+/* Dark mode: keep transcript readable (light background, dark text) */
+html.dark-mode .transcript-doc { background: #fff !important; color: #1a1a1a !important; }
+html.dark-mode .transcript-doc .college-name,
+html.dark-mode .transcript-doc .student-info p,
+html.dark-mode .transcript-doc .honors p { color: #1a1a1a !important; }
+html.dark-mode .transcript-doc .office-name,
+html.dark-mode .transcript-doc .grading-notes,
+html.dark-mode .transcript-doc .grading-notes p { color: #444 !important; }
+html.dark-mode .transcript-doc th,
+html.dark-mode .transcript-doc td { background: #f0f0f0 !important; color: #1a1a1a !important; border-color: #333 !important; }
+html.dark-mode .transcript-doc .sem-row td { background: #fafafa !important; }
+html.dark-mode .transcript-doc .totals-row td { background: #eee !important; }
+html.dark-mode .transcript-doc .text-muted { color: #555 !important; }
+/* Print: only the transcript page, nothing else */
+@media print {
+  body * { visibility: hidden; }
+  .main-wrap, .main-wrap .transcript-doc, .main-wrap .transcript-doc * { visibility: visible; }
+  .main-wrap { position: absolute; left: 0; top: 0; width: 100%; padding: 0; margin: 0; max-width: none; background: #fff; }
+  .main-wrap > .print-hide { display: none !important; visibility: hidden !important; }
+  .app-header, .app-header * { display: none !important; visibility: hidden !important; }
+  .transcript-doc { position: relative; box-shadow: none; padding: 1rem; background: #fff; color: #1a1a1a; }
+  .transcript-doc th, .transcript-doc td { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .transcript-doc th { background: #f0f0f0 !important; }
+  .transcript-doc .sem-row td { background: #fafafa !important; }
+  .transcript-doc .totals-row td { background: #eee !important; }
+}
+</style>
+{% endblock %}
+{% block body %}
+<div class="card print-hide">
+  <h1>My Academic Transcript</h1>
+  <p class="text-muted">View and download your transcript. Only semesters with graded courses are shown.</p>
+  <button type="button" class="btn" onclick="window.print();">Print / Save as PDF</button>
+</div>
+
+<div class="transcript-doc card" id="transcript">
+  <div class="transcript-header">
+    <div class="college-name">SMART UNIVERSITY</div>
+    <div class="office-name">REGISTRAR'S OFFICE</div>
+  </div>
+
+  <div class="student-info">
+    <p><strong>Name:</strong> {{ student_name | upper }}</p>
+    <p><strong>Student ID:</strong> {{ student_id }}</p>
+  </div>
+
+  {% if semester_rows %}
+  <table>
+    <thead>
+      <tr>
+        <th>Semester</th>
+        <th>Course</th>
+        <th>Course Title</th>
+        <th>Grade</th>
+        <th>Credits</th>
+        <th>Term Credits</th>
+        <th>Term Quality</th>
+        <th>Term GPA</th>
+        <th>GPA</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in semester_rows %}
+      {% for course in row.courses %}
+      <tr class="{% if loop.first %}sem-row{% endif %}">
+        {% if loop.first %}
+        <td rowspan="{{ row.courses | length }}">Semester {{ row.sem_num }}</td>
+        {% endif %}
+        <td>{{ course.course_code }}</td>
+        <td>{{ course.course_name }}</td>
+        <td>{{ course.letter_grade }}</td>
+        <td>{{ course.credits }}</td>
+        {% if loop.first %}
+        <td rowspan="{{ row.courses | length }}">{{ row.term_credits }}</td>
+        <td rowspan="{{ row.courses | length }}">{{ row.term_quality }}</td>
+        <td rowspan="{{ row.courses | length }}">{{ row.term_gpa }}</td>
+        <td rowspan="{{ row.courses | length }}">{{ row.cumulative_gpa }}</td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+      {% endfor %}
+      <tr class="totals-row">
+        <td colspan="5">Totals</td>
+        <td>{{ total_credits }}</td>
+        <td>{{ total_quality }}</td>
+        <td>—</td>
+        <td>{{ overall_gpa }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="grading-notes">
+    <p><strong>Grading system:</strong> A = 4.0, A- = 3.75, B+ = 3.50, B = 3.00, B- = 2.75, C+ = 2.50, C = 2.00, C- = 1.75, D+ = 1.50, D = 1.00, F = 0.00</p>
+    <p><strong>Quality Points</strong> = Credits × Grade Point. <strong>GPA</strong> = Quality Points ÷ Credits.</p>
+  </div>
+
+  {% if deans_list_semesters %}
+  <div class="honors">
+    <p><strong>Dean's List Semesters:</strong> {{ deans_list_semesters | join(', ') }}</p>
+  </div>
+  {% endif %}
+  {% if graduated_with_distinction %}
+  <div class="honors">
+    <p><strong>Graduated with Distinction</strong></p>
+  </div>
+  {% endif %}
+  {% else %}
+  <p class="text-muted">No graded courses yet. Your transcript will appear here once grades are assigned.</p>
+  {% endif %}
+</div>
+{% endblock %}

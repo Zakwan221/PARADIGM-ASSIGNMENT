@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Analyze graph – Smart University{% endblock %}
+{% block extra_css %}
+<style>
+.chart-card { max-width: 100%; }
+.chart-improvement { margin-bottom: 1rem; }
+.chart-wrap { max-width: 500px; height: 200px; margin: 0.5rem 0; }
+</style>
+{% endblock %}
+{% block body %}
+<div class="card">
+    <h1>Analyze graph</h1>
+    <p class="text-muted">Semester-by-semester GPA for each student. Each graph shows whether the student has improvement from Sem 1 to the latest semester.</p>
+</div>
+
+{% for student in students_chart %}
+<div class="card chart-card">
+    <h2>{{ student.name }} <span class="text-muted">({{ student.student_id }})</span></h2>
+    <p class="chart-improvement">
+        {% if student.has_improvement_data %}
+        <strong>Improvement sem by sem:</strong>
+        {% if student.improvement %}
+        <span class="status-ok">Yes</span> — latest semester GPA is higher than first.
+        {% else %}
+        <span class="status-warn">No</span> — latest semester GPA is not higher than first (or same).
+        {% endif %}
+        {% else %}
+        <span class="text-muted">Need at least 2 semesters with grades to see improvement.</span>
+        {% endif %}
+    </p>
+    <div class="chart-wrap">
+        <canvas id="chart-{{ student.student_id }}" width="400" height="180"></canvas>
+    </div>
+    <p class="text-muted" style="margin-top: 0.5rem; font-size: 0.85rem;">
+        Sem 1: {{ student.sem1_average or '—' }} &nbsp; Sem 2: {{ student.sem2_average or '—' }} &nbsp; Sem 3: {{ student.sem3_average or '—' }} &nbsp; Sem 4: {{ student.sem4_average or '—' }} &nbsp; Sem 5: {{ student.sem5_average or '—' }}
+    </p>
+</div>
+{% endfor %}
+
+{% if not students_chart %}
+<div class="card">
+    <p class="text-muted">No students found. Add students and assign grades to see graphs.</p>
+</div>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var students = {{ students_chart | tojson }};
+    students.forEach(function(s) {
+        var ctx = document.getElementById('chart-' + s.student_id);
+        if (!ctx) return;
+        var labels = s.semester_labels || ['Sem 1','Sem 2','Sem 3','Sem 4','Sem 5'];
+        var values = (s.semester_values || []).map(function(v) { return v == null ? null : Number(v); });
+        new Chart(ctx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'GPA',
+                    data: values,
+                    borderColor: s.improvement ? 'rgb(5, 150, 105)' : 'rgb(37, 99, 235)',
+                    backgroundColor: s.improvement ? 'rgba(5, 150, 105, 0.1)' : 'rgba(37, 99, 235, 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                    spanGaps: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 4.5,
+                        title: { display: true, text: 'GPA' }
+                    },
+                    x: {
+                        title: { display: true, text: 'Semester' }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(item) {
+                                var v = item.raw;
+                                return v != null ? 'GPA: ' + v : 'No data';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

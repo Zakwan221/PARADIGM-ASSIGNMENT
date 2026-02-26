@@ -1,0 +1,31 @@
+FIX "auth_gssapi_client" – DO THESE STEPS IN ORDER
+==================================================
+
+Step 1: Restart MySQL in XAMPP
+   - Open XAMPP Control Panel
+   - Click "Stop" next to MySQL
+   - Wait until it stops
+   - Click "Start" next to MySQL
+
+Step 2: Run the fix
+   - Double-click:  run_fix_mysql_auth.bat
+   - (It’s in this same folder: Database)
+   - If you see "SUCCESS", go to Step 3.
+   - If you see an error, try Step 1 again and then run the .bat again.
+
+Step 3: Turn off skip-grant-tables and restart MySQL
+   - Open in Notepad:  C:\xampp\mysql\bin\my.ini
+   - Find the line that says:  skip-grant-tables
+   - Delete that whole line (or put # in front:  #skip-grant-tables)
+   - Save the file (Ctrl+S)
+   - In XAMPP: Stop MySQL, then Start MySQL
+
+Step 4: Test
+   - Open in browser:  http://localhost/phpmyadmin
+   - User:  root
+   - Password:  (leave empty)
+   - Click "Go"
+
+If it still fails:
+   - Your MySQL may have been installed with a different auth plugin.
+   - You can try installing a fresh XAMPP or only MySQL (e.g. MySQL 8 from dev.mysql.com) and use root with mysql_native_password.

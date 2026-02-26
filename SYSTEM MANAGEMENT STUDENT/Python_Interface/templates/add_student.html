@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Add Student – Smart University{% endblock %}
+{% block body %}
+<div class="card" style="max-width: 420px;">
+    <h1>Register new student</h1>
+    <p class="text-muted">Data is stored in the students table.</p>
+    {% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+    {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('add_student') }}">
+        <div class="form-group">
+            <label for="student_id">Student ID</label>
+            <input type="text" id="student_id" name="student_id" required placeholder="e.g. s006">
+        </div>
+        <div class="form-group">
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" required placeholder="Full name">
+        </div>
+        <button type="submit" class="btn">Save</button>
+    </form>
+</div>
+{% endblock %}
